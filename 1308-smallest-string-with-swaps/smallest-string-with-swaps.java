@@ -1,16 +1,16 @@
 class Solution {
     public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
         int n = s.length();
-        UnionFind uf = new UnionFind(n);
+        DSU dsu = new DSU(n);
 
         for (List<Integer> p : pairs) {
-            uf.union(p.get(0), p.get(1));
+            dsu.union(p.get(0), p.get(1));
         }
 
-        Map<Integer, List<Integer>> map = new HashMap<>();
+        var map = new HashMap<Integer, List<Integer>>();
 
         for (int i = 0; i < n; i++) {
-            int root = uf.find(i);
+            int root = dsu.find(i);
             map.computeIfAbsent(root, k -> new ArrayList<>()).add(i);
         }
 
@@ -31,10 +31,10 @@ class Solution {
         return new String(res);
     }
 
-    class UnionFind {
+    class DSU {
         int[] root, rank;
 
-        UnionFind(int n) {
+        DSU(int n) {
             root = new int[n];
             rank = new int[n];
 

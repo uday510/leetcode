@@ -1,66 +1,50 @@
 class Solution {
-    Map<Integer, Deque<Integer>> graph;
-    Map<Integer, Integer> indegree;
-    Map<Integer, Integer> outdegree;
-    List<Integer> arrangement;
-    int[][] result;
-
     public int[][] validArrangement(int[][] pairs) {
-        intialize();
-        buildGraph(pairs);
+        
+        Map<Integer, Deque<Integer>> adj = new HashMap<>();
+        Map<Integer, Integer> in = new HashMap<>();
+        Map<Integer, Integer> out = new HashMap<>();
+        List<Integer> list = new ArrayList<>();
 
-        int startingNode = getStartNode(pairs);
+        for (int[] p : pairs) {
+            int st = p[0];
+            int en = p[1];
 
-        dfs(startingNode);
-
-        formResult();
-
-        return result;
-    }
-    private void intialize() {
-        graph = new HashMap<>();
-        indegree = new HashMap<>();
-        outdegree = new HashMap<>();
-        arrangement = new ArrayList<>();
-    }
-    private void buildGraph(int[][] pairs) {
-        for (int[] pair : pairs) {
-            int start = pair[0];
-            int end = pair[1];
-
-            graph.computeIfAbsent(start, k -> new ArrayDeque<>()).add(end);
-
-            indegree.put(end, indegree.getOrDefault(end, 0) + 1);
-            outdegree.put(start, outdegree.getOrDefault(start, 0) + 1);
+            adj.computeIfAbsent(st, k -> new ArrayDeque<>()).add(en);
+            in.put(en, in.getOrDefault(en, 0) + 1);
+            out.put(st, out.getOrDefault(st, 0) + 1);
         }
-    }
-    private int getStartNode(int[][] pairs) {
-        for (int node : outdegree.keySet()) {
-            if (outdegree.get(node) == indegree.getOrDefault(node, 0) + 1) {
-                return node;
+
+        int stNode = -1;
+        for (int nd : out.keySet()) {
+            if (out.get(nd) == in.getOrDefault(nd, 0) + 1) {
+                stNode = nd;
+                break;
             }
         }
 
-        return pairs[0][0];
-    }
+        dfs(stNode == -1 ? pairs[0][0] : stNode, adj, list);
 
-    private void dfs(int node) {
-        Deque<Integer> neighbors = graph.get(node);
-
-        while (neighbors != null && !neighbors.isEmpty()) {
-            int nextNode = neighbors.poll();
-            dfs(nextNode);
+        int[][] res = new int[list.size() - 1][2];
+        int idx = 0;
+        for (int i = list.size() - 1; i > 0; i--) {
+            res[idx][0] = list.get(i);
+            res[idx][1] = list.get(i - 1);
+            idx++;
         }
 
-        arrangement.add(node);
+        return res;
     }
 
-    private void formResult() {
-        Collections.reverse(arrangement);
-        result = new int[arrangement.size() - 1][2];
+    private void dfs(int node, Map<Integer, Deque<Integer>> adj, List<Integer> list) {
 
-        for (int idx = 1; idx < arrangement.size(); ++idx) {
-            result[idx - 1] = new int[] {arrangement.get(idx - 1), arrangement.get(idx)};
+        Deque<Integer> nei = adj.get(node);
+
+        while (nei != null && !nei.isEmpty()) {
+            int nxt = nei.poll();
+            dfs(nxt, adj, list);
         }
+
+        list.add(node);
     }
 }

@@ -11,10 +11,9 @@ class Solution {
             if (i + 1 < n && s[i + 1] == '.') {
                 s[i + 1] = 'B';
                 cnt++;
-            } else if (i - 1 >= 0 && s[i - 1] == '.') {
+            } else if (i > 0 && s[i - 1] == '.') {
                 cnt++;
             } else {
-                System.out.println(i);
                 return - 1;
             }
         }
